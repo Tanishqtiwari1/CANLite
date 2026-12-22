@@ -65,8 +65,9 @@ void can_signal_pack_raw(uint8_t data[CAN_MAX_DLC], const can_signal_t *sig,
         if (pos < 0) {
             return; /* caller should have checked can_signal_fits() */
         }
-        uint8_t byte_idx = (uint8_t)(pos / 8);
-        uint8_t mask = (uint8_t)(1u << (pos % 8));
+        unsigned upos = (unsigned)pos;          /* known >= 0 here */
+        unsigned byte_idx = upos / 8u;
+        uint8_t mask = (uint8_t)(1u << (upos % 8u));
 
         if ((raw >> value_bit(sig, i)) & 1u) {
             data[byte_idx] |= mask;            /* set bit */
@@ -86,7 +87,8 @@ uint64_t can_signal_unpack_raw(const uint8_t data[CAN_MAX_DLC],
         if (pos < 0) {
             break;
         }
-        if ((data[pos / 8] >> (pos % 8)) & 1u) {
+        unsigned upos = (unsigned)pos;          /* known >= 0 here */
+        if (((unsigned)data[upos / 8u] >> (upos % 8u)) & 1u) {
             raw |= (uint64_t)1u << value_bit(sig, i);
         }
     }
